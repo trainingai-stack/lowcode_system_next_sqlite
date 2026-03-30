@@ -48,7 +48,7 @@ export const componentDefaults: Record<ComponentType, Omit<ComponentConfig, "id"
       text: "点击按钮",
       link: "",
       variant: "default",
-      size: "md",
+      size: "default",
     },
     style: {
       padding: "py-4",

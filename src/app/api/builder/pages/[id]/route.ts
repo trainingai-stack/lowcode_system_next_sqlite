@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/database/dbClient";
 import { updatePageSchema } from "@/lib/builder/schemas";
+import { componentDefaults } from "@/lib/builder/defaults";
 import { z } from "zod";
 
 export async function GET(
@@ -47,6 +48,25 @@ export async function PUT(
         console.error("Failed to parse components JSON:", e);
         processedBody.components = [];
       }
+    }
+
+    // 合并组件默认值，确保校验通过
+    if (Array.isArray(processedBody.components)) {
+      processedBody.components = processedBody.components.map((comp: any) => {
+        const componentType = comp.type as keyof typeof componentDefaults;
+        const defaults = { ...componentDefaults[componentType] };
+        return {
+          ...comp,
+          props: {
+            ...defaults.props,
+            ...comp.props,
+          },
+          style: {
+            ...defaults.style,
+            ...comp.style,
+          },
+        };
+      });
     }
 
     const validatedData = updatePageSchema.parse(processedBody);
