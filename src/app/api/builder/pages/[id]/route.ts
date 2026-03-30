@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/database/dbClient";
-import { updatePageSchema } from "@/lib/builder/schemas";
+import { updatePageSchema } from "@/lib/builder/componentSchemas";
 import { z } from "zod";
 
 export async function GET(

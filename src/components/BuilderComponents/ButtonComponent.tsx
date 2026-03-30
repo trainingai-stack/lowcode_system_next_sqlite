@@ -1,7 +1,8 @@
 "use client";
 
-import type { ComponentConfig, ButtonProps } from "@/types/builder";
-import Button from "@/components/shadcnui/button";
+import type { ComponentConfig } from "@/types/builder";
+import { ButtonUI } from "@/components/UnifiedComponents";
+import { withBuilderInteraction } from "@/components/UnifiedComponents";
 
 interface ButtonComponentProps {
   component: ComponentConfig;
@@ -9,15 +10,6 @@ interface ButtonComponentProps {
   onSelect: (e: React.MouseEvent) => void;
 }
 
-export function ButtonComponent({ component }: ButtonComponentProps) {
-  const { props, style } = component;
-  const { text, variant, size } = props as ButtonProps;
+const ButtonComponent = withBuilderInteraction(ButtonUI);
 
-  return (
-    <div className={`${style?.padding || "py-4"} ${style?.textAlign === "center" ? "text-center" : ""}`}>
-      <Button variant={variant} size={size}>
-        {text}
-      </Button>
-    </div>
-  );
-}
+export { ButtonComponent, ButtonUI };
