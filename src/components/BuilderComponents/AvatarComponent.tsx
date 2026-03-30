@@ -1,6 +1,8 @@
 "use client";
 
-import type { ComponentConfig, AvatarProps } from "@/types/builder";
+import type { ComponentConfig } from "@/types/builder";
+import { AvatarUI } from "@/components/UnifiedComponents";
+import { withBuilderInteraction } from "@/components/UnifiedComponents";
 
 interface AvatarComponentProps {
   component: ComponentConfig;
@@ -8,30 +10,6 @@ interface AvatarComponentProps {
   onSelect: (e: React.MouseEvent) => void;
 }
 
-export function AvatarComponent({ component }: AvatarComponentProps) {
-  const { props, style } = component;
-  const { imageUrl, size, shape } = props as AvatarProps;
+const AvatarComponent = withBuilderInteraction(AvatarUI);
 
-  const sizeClasses: Record<AvatarProps["size"], string> = {
-    sm: "w-24 h-24",
-    md: "w-32 h-32",
-    lg: "w-48 h-48",
-    xl: "w-64 h-64",
-  };
-
-  const shapeClasses: Record<AvatarProps["shape"], string> = {
-    circle: "rounded-full",
-    rounded: "rounded-lg",
-    square: "rounded-none",
-  };
-
-  return (
-    <div className={`${style?.padding || "py-8"} ${style?.textAlign === "center" ? "text-center" : ""}`}>
-      <img
-        src={imageUrl}
-        alt="avatar"
-        className={`${sizeClasses[size]} ${shapeClasses[shape]} object-cover mx-auto`}
-      />
-    </div>
-  );
-}
+export { AvatarComponent, AvatarUI };

@@ -1,6 +1,8 @@
 "use client";
 
-import type { ComponentConfig, DividerProps } from "@/types/builder";
+import type { ComponentConfig } from "@/types/builder";
+import { DividerUI } from "@/components/UnifiedComponents";
+import { withBuilderInteraction } from "@/components/UnifiedComponents";
 
 interface DividerComponentProps {
   component: ComponentConfig;
@@ -8,19 +10,6 @@ interface DividerComponentProps {
   onSelect: (e: React.MouseEvent) => void;
 }
 
-export function DividerComponent({ component }: DividerComponentProps) {
-  const { props, style } = component;
-  const { style: dividerStyle, color } = props as DividerProps;
+const DividerComponent = withBuilderInteraction(DividerUI);
 
-  const styleClasses: Record<DividerProps["style"], string> = {
-    solid: "border-solid",
-    dashed: "border-dashed",
-    dotted: "border-dotted",
-  };
-
-  return (
-    <div className={`${style?.margin || "my-8"}`}>
-      <hr className={`border-t-2 ${styleClasses[dividerStyle]} ${color || "border-gray-300"}`} />
-    </div>
-  );
-}
+export { DividerComponent, DividerUI };
