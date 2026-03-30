@@ -1,50 +1,51 @@
-"use client";
-
 import type { ComponentConfig } from "@/types/builder";
-import { HeroComponent } from "../BuilderComponents/HeroComponent";
-import { AvatarComponent } from "../BuilderComponents/AvatarComponent";
-import { TextComponent } from "../BuilderComponents/TextComponent";
-import { ButtonComponent } from "../BuilderComponents/ButtonComponent";
-import { GalleryComponent } from "../BuilderComponents/GalleryComponent";
-import { ContactComponent } from "../BuilderComponents/ContactComponent";
-import { SocialComponent } from "../BuilderComponents/SocialComponent";
-import { DividerComponent } from "../BuilderComponents/DividerComponent";
-import { CardComponent } from "../BuilderComponents/CardComponent";
-import { SectionComponent } from "../BuilderComponents/SectionComponent";
+import type { ComponentType } from "react";
+
+// 导入所有组件（用于服务端渲染）
+import { HeroComponent } from "@/components/UniversalComponents/HeroComponent";
+import { AvatarComponent } from "@/components/UniversalComponents/AvatarComponent";
+import { TextComponent } from "@/components/UniversalComponents/TextComponent";
+import { ButtonComponent } from "@/components/UniversalComponents/ButtonComponent";
+import { GalleryComponent } from "@/components/UniversalComponents/GalleryComponent";
+import { ContactComponent } from "@/components/UniversalComponents/ContactComponent";
+import { SocialComponent } from "@/components/UniversalComponents/SocialComponent";
+import { DividerComponent } from "@/components/UniversalComponents/DividerComponent";
+import { CardComponent } from "@/components/UniversalComponents/CardComponent";
+import { SectionComponent } from "@/components/UniversalComponents/SectionComponent";
+
+interface BaseComponentProps {
+  component: ComponentConfig;
+}
+
+// 组件映射表（服务端渲染版本）
+const publishedComponentMap: Record<string, ComponentType<BaseComponentProps>> = {
+  hero: HeroComponent,
+  avatar: AvatarComponent,
+  text: TextComponent,
+  button: ButtonComponent,
+  gallery: GalleryComponent,
+  contact: ContactComponent,
+  social: SocialComponent,
+  divider: DividerComponent,
+  card: CardComponent,
+  section: SectionComponent,
+};
 
 interface PublishedComponentRendererProps {
   component: ComponentConfig;
 }
 
+// 这是一个服务端组件，支持 SSR
 export function PublishedComponentRenderer({ component }: PublishedComponentRendererProps) {
-  const commonProps = {
-    component,
-    isSelected: false,
-    onSelect: () => {},
-  };
+  const Component = publishedComponentMap[component.type];
 
-  switch (component.type) {
-    case "hero":
-      return <HeroComponent {...commonProps} />;
-    case "avatar":
-      return <AvatarComponent {...commonProps} />;
-    case "text":
-      return <TextComponent {...commonProps} />;
-    case "button":
-      return <ButtonComponent {...commonProps} />;
-    case "gallery":
-      return <GalleryComponent {...commonProps} />;
-    case "contact":
-      return <ContactComponent {...commonProps} />;
-    case "social":
-      return <SocialComponent {...commonProps} />;
-    case "divider":
-      return <DividerComponent {...commonProps} />;
-    case "card":
-      return <CardComponent {...commonProps} />;
-    case "section":
-      return <SectionComponent {...commonProps} />;
-    default:
-      return null;
+  if (!Component) {
+    console.warn(`Unknown component type: ${component.type}`);
+    return null;
   }
+
+  // 直接渲染，不需要 "use client" 包装
+  return <Component component={component} />;
 }
+
+export default PublishedComponentRenderer;

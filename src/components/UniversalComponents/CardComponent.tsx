@@ -1,19 +1,20 @@
 "use client";
 
 import type { ComponentConfig, CardProps } from "@/types/builder";
+import { useComponentProps } from "@/hooks/useComponentProps";
 
 interface CardComponentProps {
   component: ComponentConfig;
-  isSelected: boolean;
-  onSelect: (e: React.MouseEvent) => void;
 }
 
 export function CardComponent({ component }: CardComponentProps) {
-  const { props, style } = component;
-  const { title, description, image, link } = props as CardProps;
+  const { props, style } = useComponentProps<CardProps>(component);
+  const { title, description, image, link } = props;
 
   const cardContent = (
-    <div className={`${style?.padding || "p-4"} rounded-lg border border-gray-200 bg-white hover:shadow-lg transition-shadow`}>
+    <div
+      className={`${style?.padding || "p-4"} rounded-lg border border-gray-200 bg-white hover:shadow-lg transition-shadow duration-300`}
+    >
       {image && (
         <img
           src={image}
@@ -29,7 +30,12 @@ export function CardComponent({ component }: CardComponentProps) {
   return (
     <div className={`${style?.padding || "p-4"}`}>
       {link ? (
-        <a href={link} target="_blank" rel="noopener noreferrer">
+        <a
+          href={link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block"
+        >
           {cardContent}
         </a>
       ) : (
@@ -38,3 +44,5 @@ export function CardComponent({ component }: CardComponentProps) {
     </div>
   );
 }
+
+export default CardComponent;

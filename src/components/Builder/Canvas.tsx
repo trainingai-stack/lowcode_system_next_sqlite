@@ -3,7 +3,7 @@
 import { useEffect, useCallback, useState } from "react";
 import { useBuilderContext } from "./BuilderProvider";
 import { useDragDrop } from "@/hooks/useDragDrop";
-import { ComponentRenderer } from "@/components/BuilderComponents/ComponentRenderer";
+import { UniversalComponentRenderer } from "@/components/UniversalComponents/UniversalComponentRenderer";
 import type { ComponentConfig } from "@/types/builder";
 
 export function Canvas() {
@@ -87,10 +87,9 @@ export function Canvas() {
                 draggedId === component.id ? "opacity-50" : ""
               } ${dragOverId === component.id ? "border-t-4 border-blue-500" : ""}`}
             >
-              <ComponentRenderer
+              <UniversalComponentRenderer
                 component={component}
-                isSelected={selectedComponentId === component.id}
-                onSelect={() => selectComponent(component.id)}
+                mode="builder"
                 index={index}
                 totalCount={components.length}
               />
@@ -101,3 +100,5 @@ export function Canvas() {
     </div>
   );
 }
+
+export default Canvas;
