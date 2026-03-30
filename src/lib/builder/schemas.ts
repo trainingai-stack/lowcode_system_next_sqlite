@@ -33,8 +33,8 @@ export const avatarSchema = baseComponentSchema.extend({
   type: z.literal("avatar"),
   props: z.object({
     imageUrl: z.string().optional(),
-    size: z.enum(["sm", "md", "lg", "xl"]),
-    shape: z.enum(["circle", "square", "rounded"]),
+    size: z.enum(["sm", "md", "lg", "xl"]).default("lg"),
+    shape: z.enum(["circle", "square", "rounded"]).default("circle"),
   }),
 });
 
@@ -43,8 +43,8 @@ export const textSchema = baseComponentSchema.extend({
   type: z.literal("text"),
   props: z.object({
     content: z.string().optional(),
-    fontSize: z.enum(["sm", "base", "lg", "xl", "2xl"]),
-    fontWeight: z.enum(["normal", "semibold", "bold"]),
+    fontSize: z.enum(["sm", "base", "lg", "xl", "2xl"]).default("base"),
+    fontWeight: z.enum(["normal", "semibold", "bold"]).default("normal"),
     color: z.string().optional(),
   }),
 });
@@ -55,8 +55,8 @@ export const buttonSchema = baseComponentSchema.extend({
   props: z.object({
     text: z.string().optional(),
     link: z.string().optional(),
-    variant: z.enum(["default", "outline", "ghost", "secondary"]),
-    size: z.enum(["sm", "md", "lg"]),
+    variant: z.enum(["default", "outline", "ghost", "secondary"]).default("default"),
+    size: z.enum(["sm", "default", "lg"]).default("default"),
   }),
 });
 
@@ -70,7 +70,7 @@ export const gallerySchema = baseComponentSchema.extend({
         title: z.string().optional(),
       })
     ).optional(),
-    columns: z.number().min(1).max(4),
+    columns: z.number().min(1).max(4).default(3),
   }),
 });
 
@@ -91,11 +91,11 @@ export const socialSchema = baseComponentSchema.extend({
   props: z.object({
     links: z.array(
       z.object({
-        platform: z.enum(["twitter", "github", "linkedin", "instagram", "youtube"]),
+        platform: z.enum(["twitter", "github", "linkedin", "instagram", "youtube"]).default("twitter"),
         url: z.string().optional(),
       })
     ).optional(),
-    size: z.enum(["sm", "md", "lg"]),
+    size: z.enum(["sm", "md", "lg"]).default("md"),
   }),
 });
 
@@ -103,7 +103,7 @@ export const socialSchema = baseComponentSchema.extend({
 export const dividerSchema = baseComponentSchema.extend({
   type: z.literal("divider"),
   props: z.object({
-    style: z.enum(["solid", "dashed", "dotted"]),
+    style: z.enum(["solid", "dashed", "dotted"]).default("solid"),
     color: z.string().optional(),
   }),
 });
@@ -125,7 +125,7 @@ export const sectionSchema = baseComponentSchema.extend({
   props: z.object({
     title: z.string().optional(),
     backgroundColor: z.string().optional(),
-    padding: z.enum(["sm", "md", "lg"]),
+    padding: z.enum(["sm", "md", "lg"]).default("md"),
   }),
 });
 
@@ -169,4 +169,5 @@ export const updatePageSchema = z.object({
     z.array(componentSchema),
     z.string()
   ]).optional(),
+  isPublished: z.boolean().optional(),
 });
