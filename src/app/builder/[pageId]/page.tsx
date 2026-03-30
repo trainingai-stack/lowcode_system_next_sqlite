@@ -15,14 +15,17 @@ interface PageData {
   slug: string;
   description?: string;
   components: ComponentConfig[];
-function BuilderEditorContent({ pageId, pageData }: { pageId: string; pageData: PageData }) {
+  isPublished: boolean;
+}
+
+function BuilderEditorContent({ pageId, pageData, onRefresh }: { pageId: string; pageData: PageData; onRefresh: () => void }) {
   const { components } = useBuilderContext();
   const [isSaving, setIsSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const lastSavedComponents = useRef<string>(JSON.stringify(pageData.components));
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  const saveToDatabase = useCallback(async (componentsToSave: ComponentConfig[]) => {
+  const saveToDatabase = useCallback(async (componentsToSave: ComponentConfig[], publish: boolean = false) => {
     if (!pageData) return;
 
     try {
@@ -32,6 +35,7 @@ function BuilderEditorContent({ pageId, pageData }: { pageId: string; pageData: 
         slug: pageData.slug,
         description: pageData.description,
         components: JSON.stringify(componentsToSave),
+        isPublished: publish ? true : pageData.isPublished,
       };
 
       const response = await fetch(`/api/builder/pages/${pageId}`, {
@@ -46,12 +50,17 @@ function BuilderEditorContent({ pageId, pageData }: { pageId: string; pageData: 
 
       lastSavedComponents.current = JSON.stringify(componentsToSave);
       setSaveStatus("saved");
+      
+      if (publish) {
+        onRefresh();
+      }
+      
       setTimeout(() => setSaveStatus("idle"), 2000);
     } catch (err) {
       console.error("Auto save error:", err);
       setSaveStatus("error");
     }
-  }, [pageId, pageData]);
+  }, [pageId, pageData, onRefresh]);
 
   useEffect(() => {
     const currentComponentsStr = JSON.stringify(components);
@@ -81,6 +90,25 @@ function BuilderEditorContent({ pageId, pageData }: { pageId: string; pageData: 
     } catch (err) {
       console.error("Save error:", err);
       alert(err instanceof Error ? err.message : "保存失败");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handlePublish = async () => {
+    if (!pageData) return;
+
+    try {
+      setIsSaving(true);
+      await saveToDatabase(components, true);
+      alert(pageData.isPublished ? "页面已更新发布！" : "页面已发布上线！");
+    } catch (err) {
+      console.error("Publish error:", err);
+      alert(err instanceof Error ? err.message : "发布失败");
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   if (!pageData) {
     return (
@@ -94,7 +122,10 @@ function BuilderEditorContent({ pageId, pageData }: { pageId: string; pageData: 
     <div className="flex h-screen flex-col pt-16">
       <Toolbar
         pageTitle={pageData.title}
+        pageSlug={pageData.slug}
+        isPublished={pageData.isPublished}
         onSave={handleSave}
+        onPublish={handlePublish}
         isSaving={isSaving}
       />
       <div className="flex flex-1 overflow-hidden">
@@ -126,34 +157,33 @@ export default function BuilderEditorPage({
     params.then((p) => setPageId(p.pageId));
   }, [params]);
 
-  useEffect(() => {
+  const fetchPage = useCallback(async () => {
     if (!pageId) return;
 
-    const fetchPage = async () => {
-      try {
-        setLoading(true);
-        const response = await fetch(`/api/builder/pages/${pageId}`);
-        if (!response.ok) throw new Error("获取页面失败");
-        const data = await response.json();
+    try {
+      setLoading(true);
+      const response = await fetch(`/api/builder/pages/${pageId}`);
+      if (!response.ok) throw new Error("获取页面失败");
+      const data = await response.json();
 
-        // 解析 components JSON 字符串
-        const parsedData = {
-          ...data,
-          components: typeof data.components === "string"
-            ? JSON.parse(data.components)
-            : data.components,
-        };
+      const parsedData = {
+        ...data,
+        components: typeof data.components === "string"
+          ? JSON.parse(data.components)
+          : data.components,
+      };
 
-        setPageData(parsedData);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "获取页面失败");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchPage();
+      setPageData(parsedData);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "获取页面失败");
+    } finally {
+      setLoading(false);
+    }
   }, [pageId]);
+
+  useEffect(() => {
+    fetchPage();
+  }, [fetchPage]);
 
   if (!pageId) {
     return <div>加载中...</div>;
@@ -185,7 +215,7 @@ export default function BuilderEditorPage({
 
   return (
     <BuilderProvider initialComponents={pageData.components}>
-      <BuilderEditorContent pageId={pageId} pageData={pageData} />
+      <BuilderEditorContent pageId={pageId} pageData={pageData} onRefresh={fetchPage} />
     </BuilderProvider>
   );
 }

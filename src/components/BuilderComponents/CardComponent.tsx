@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentConfig } from "@/types/builder";
+import type { ComponentConfig, CardProps } from "@/types/builder";
 
 interface CardComponentProps {
   component: ComponentConfig;
@@ -10,7 +10,7 @@ interface CardComponentProps {
 
 export function CardComponent({ component }: CardComponentProps) {
   const { props, style } = component;
-  const { title, description, image, link } = props;
+  const { title, description, image, link } = props as CardProps;
 
   const cardContent = (
     <div className={`${style?.padding || "p-4"} rounded-lg border border-gray-200 bg-white hover:shadow-lg transition-shadow`}>

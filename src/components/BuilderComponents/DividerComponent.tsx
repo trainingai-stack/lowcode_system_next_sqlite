@@ -10,9 +10,10 @@ interface DividerComponentProps {
 
 export function DividerComponent({ component }: DividerComponentProps) {
   const { props, style } = component;
-  const { style: dividerStyle, color } = props;
+  const { style: dividerStyle, color } = props as DividerProps;
+
   const styleClasses: Record<DividerProps["style"], string> = {
-  const styleClasses = {
+    solid: "border-solid",
     dashed: "border-dashed",
     dotted: "border-dotted",
   };

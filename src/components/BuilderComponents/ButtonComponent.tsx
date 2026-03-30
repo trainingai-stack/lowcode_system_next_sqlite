@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentConfig } from "@/types/builder";
+import type { ComponentConfig, ButtonProps } from "@/types/builder";
 import Button from "@/components/shadcnui/button";
 
 interface ButtonComponentProps {
@@ -11,7 +11,7 @@ interface ButtonComponentProps {
 
 export function ButtonComponent({ component }: ButtonComponentProps) {
   const { props, style } = component;
-  const { text, variant, size } = props;
+  const { text, variant, size } = props as ButtonProps;
 
   return (
     <div className={`${style?.padding || "py-4"} ${style?.textAlign === "center" ? "text-center" : ""}`}>

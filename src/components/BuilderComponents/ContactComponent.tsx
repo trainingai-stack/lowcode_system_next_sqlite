@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentConfig } from "@/types/builder";
+import type { ComponentConfig, ContactProps } from "@/types/builder";
 
 interface ContactComponentProps {
   component: ComponentConfig;
@@ -10,7 +10,7 @@ interface ContactComponentProps {
 
 export function ContactComponent({ component }: ContactComponentProps) {
   const { props, style } = component;
-  const { email, phone, address } = props;
+  const { email, phone, address } = props as ContactProps;
 
   return (
     <div className={`${style?.padding || "py-8"} ${style?.textAlign === "center" ? "text-center" : ""}`}>

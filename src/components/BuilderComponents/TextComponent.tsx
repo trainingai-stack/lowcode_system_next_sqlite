@@ -10,17 +10,21 @@ interface TextComponentProps {
 
 export function TextComponent({ component }: TextComponentProps) {
   const { props, style } = component;
-  const { content, fontSize, fontWeight, color } = props;
+  const { content, fontSize, fontWeight, color } = props as TextProps;
+
+  const fontSizeClasses: Record<TextProps["fontSize"], string> = {
+    sm: "text-sm",
     base: "text-base",
-  const fontSizeClasses = {
+    lg: "text-lg",
     xl: "text-xl",
     "2xl": "text-2xl",
   };
 
   const fontWeightClasses: Record<TextProps["fontWeight"], string> = {
     normal: "font-normal",
+    medium: "font-medium",
     semibold: "font-semibold",
-  const fontWeightClasses = {
+    bold: "font-bold",
   };
 
   return (

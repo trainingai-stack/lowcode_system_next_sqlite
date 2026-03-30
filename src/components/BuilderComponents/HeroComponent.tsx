@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentConfig } from "@/types/builder";
+import type { ComponentConfig, HeroProps } from "@/types/builder";
 
 interface HeroComponentProps {
   component: ComponentConfig;
@@ -10,7 +10,7 @@ interface HeroComponentProps {
 
 export function HeroComponent({ component, isSelected, onSelect }: HeroComponentProps) {
   const { props, style } = component;
-  const { title, subtitle, backgroundImage, ctaText } = props;
+  const { title, subtitle, backgroundImage, ctaText } = props as HeroProps;
 
   return (
     <div
